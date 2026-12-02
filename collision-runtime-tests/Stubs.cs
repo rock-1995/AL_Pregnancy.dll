@@ -155,3 +155,11 @@ namespace ALPregnancy
         {if(b.NativeTicks[i]!=b.Tick){if(b.Bones[i]==null)throw new Exception("missing bone");b.NativeMatrices[i]=b.Binds[i].Value*b.Bones[i].localToWorldMatrix.Value;b.NativeTicks[i]=b.Tick;}return b.NativeMatrices[i];}
     }
 }
+namespace ALPregnancy
+{
+    internal static class PregnancyPlugin
+    {
+        internal sealed class LogSetting { internal bool Value; }
+        internal static readonly LogSetting ConfigLog = new();
+    }
+}
