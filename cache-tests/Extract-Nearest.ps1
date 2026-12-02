@@ -16,6 +16,9 @@ for ($index = $open; $index -lt $text.Length; $index++) {
 if ($end -lt 0) { throw 'Unbalanced production source method.' }
 $method = $text.Substring($start, $end - $start)
 # Tests compare cached queries with a fresh direct search for the same input.
-$direct = $method.Replace('BuildNearestBodyVertCache(', 'BuildNearestBodyVertCacheBaseline(')
+$baseline = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../math-tests/BaselineBelly.cs.txt'))
+$oldStart = $baseline.IndexOf($signature, [StringComparison]::Ordinal)
+$oldEnd = $baseline.IndexOf('/// <summary>', $oldStart, [StringComparison]::Ordinal)
+$direct = $baseline.Substring($oldStart, $oldEnd - $oldStart).Trim().Replace('BuildNearestBodyVertCache(', 'BuildNearestBodyVertCacheBaseline(')
 $generated = "// Generated from the current production method; do not edit.`nusing UnityEngine;`nnamespace ALPregnancy;`ninternal static partial class BellyVertexMorph`n{`n$method`n$direct`n}`n"
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'ExtractedNearest.g.cs'), $generated)
