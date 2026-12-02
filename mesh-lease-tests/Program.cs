@@ -150,5 +150,26 @@ Test("readable hosiery copy survives toggles and unrelated replacement without a
         Check(hosiery.sharedMesh==copy && ReadableClothingMesh.Attempts==attempts,"cached hosiery was reconstructed during unrelated changes");
     }
 });
+Test("formerly excluded names acquire private meshes and restore original references", () =>
+{
+    var human = new Human();
+    string[] names = { "face", "head", "eye", "hitomi", "namida", "canine", "hair", "tongue",
+        "tooth", "teeth", "mayu", "o_acs_ring", "n_tang", "o_tang", "unknown_mesh" };
+    var renderers = names.Select(name => Renderer(name, Source(name))).ToArray();
+    var originals = renderers.Select(r => r.sharedMesh).ToArray();
+    human.GameObject.Renderers.AddRange(renderers);
+    using (var lease = new MeshLease())
+    {
+        lease.Acquire(human);
+        Check(lease.ReadableCount == renderers.Length, "A name still blocked mesh acquisition.");
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            Check(MeshLease.Relevant(renderers[i], originals[i]), "Boundary observation still rejects a name.");
+            Check(renderers[i].sharedMesh != originals[i] && MeshLease.Owns(renderers[i].sharedMesh), "Original asset was not isolated.");
+        }
+    }
+    for (int i = 0; i < renderers.Length; i++)
+        Check(renderers[i].sharedMesh == originals[i] && originals[i].hideFlags == HideFlags.None, "Original reference/protection not restored.");
+});
 Console.WriteLine($"{passed} production MeshLease checks passed.");
 Console.WriteLine("Classifier answers and GPU buffers are stubs; tests verify production lease routing/lifetime, not real asset classification or GPU data correctness.");
