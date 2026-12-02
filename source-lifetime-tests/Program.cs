@@ -59,8 +59,12 @@ var replaced=Lease(new Mesh());var external=new Mesh();replaced.Item2.sharedMesh
 Check("Disposal still respects a native replacement",replaced.Item2.sharedMesh==external);
 var headHuman=new Human();var heads=new[]{"cf_O_hitomi_L","cf_O_namida_L","cf_O_canine"}.Select(n=>new SkinnedMeshRenderer{name=n,sharedMesh=new Mesh{name=n}}).ToArray();
 headHuman.GameObject.Renderers=heads;var originals=heads.Select(r=>r.sharedMesh).ToArray();var headLease=new MeshLease();headLease.Acquire(headHuman);
-Check("Eye tear and canine meshes stay under native ownership",headLease.ReadableCount==0 && heads.Select((r,i)=>r.sharedMesh==originals[i]).All(v=>v));
+var headClones=heads.Select(r=>r.sharedMesh).ToArray();
+Check("Eye tear and canine names no longer block private mesh ownership",headLease.ReadableCount==heads.Length && heads.Select((r,i)=>r.sharedMesh!=originals[i] && MeshLease.Owns(r.sharedMesh)).All(v=>v));
+Resources.UnloadUnusedAssets();
+Check("Formerly excluded originals survive native cleanup while leased",originals.All(mesh=>mesh!=null));
 headLease.Dispose();
+Check("Formerly excluded meshes restore exact native sources and retire private copies",heads.Select((r,i)=>r.sharedMesh==originals[i] && headClones[i].Destroyed).All(v=>v));
 Check("Source lifecycle never uses the unsafe Surface setter",SurfaceList.GenericWrites==0);
 
 var chainSource=new Mesh {name="o_add_etc00_waist00",isReadable=false};
