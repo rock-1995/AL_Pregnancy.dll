@@ -33,6 +33,16 @@ internal static class PregnancyLiveRegression
         check("F1 probability takes effect without reload or another day", PregnancySimulation.Exposure(p, PregnancyConfig.Rules, "dad", "Dad", random));
         var probability = PregnancyChance.Evaluate(p, PregnancyConfig.Rules);
         check("Pregnant actor displays configured chance plus blocked reason", probability.BaseChance == 1 && probability.EffectiveChance == 0 && probability.Reason == "Already pregnant");
+        check("F1 defaults to adding 0.3 per event",
+            !PregnancySimulation.Exposure(p, PregnancyConfig.Rules, "dad", "Dad", random) && p.Residual == (double).3f);
+        PregnancyConfig.ResidualPerEvent.Value = .25f;
+        check("F1 applies the new residual amount on the next event",
+            !PregnancySimulation.Exposure(p, PregnancyConfig.Rules, "dad", "Dad", random) && p.Residual == (double).3f + .25);
+        PregnancyConfig.ResidualPerEvent.Value = 0;
+        check("Zero configured amount disables new residual and keeps the existing source",
+            !PregnancySimulation.Exposure(p, PregnancyConfig.Rules, "other", "Other", random) && p.Residual == (double).3f + .25
+            && p.ResidualFatherKey == "dad");
+        PregnancyConfig.ResidualPerEvent.Value = .3f;
         PregnancyDebugActions.Apply(world, world, p.Key, PregnancyDebugCommand.ClearPregnancy, 0, PregnancyConfig.Rules);
         PregnancyConfig.Mode.Value = ConceptionMode.ComplexCycle;
         PregnancyConfig.Complex.Value = 100;

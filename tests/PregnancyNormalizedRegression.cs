@@ -10,7 +10,8 @@ internal static class PregnancyNormalizedRegression
         var random = new Random(20261005);
         foreach (var mode in Enum.GetValues<ConceptionMode>())
         {
-            var rules = new PregnancyRules { Mode = mode, FixedChance = 1, DangerChance = 1, ComplexChance = 1, GestationDays = 4, RecoveryDays = 4 };
+            var rules = new PregnancyRules { Mode = mode, FixedChance = 1, DangerChance = 1, ComplexChance = 1,
+                ResidualPerEvent = 1, GestationDays = 4, RecoveryDays = 4 };
             var world = new PregnancyWorld();
             var p = world.Register("four", "Four", 14);
             PregnancySimulation.Exposure(p, rules, "dad", "Dad", random);
@@ -62,7 +63,8 @@ internal static class PregnancyNormalizedRegression
             ["Characters"] = new JsonObject
             {
                 ["old"] = new JsonObject { ["Key"] = "old", ["Name"] = "Old", ["CycleDay"] = 28, ["Pregnant"] = true,
-                    ["PregnancyProgress"] = .5, ["RecoveryProgress"] = 1, ["GestationVariationRoll"] = -1, ["FatherName"] = "Dad", ["Births"] = 2 }
+                    ["PregnancyProgress"] = .5, ["RecoveryProgress"] = 1, ["Residual"] = .9,
+                    ["GestationVariationRoll"] = -1, ["FatherName"] = "Dad", ["Births"] = 2 }
             }
         };
         using var json = JsonDocument.Parse(v2.ToJsonString());
@@ -70,6 +72,7 @@ internal static class PregnancyNormalizedRegression
         var old = migrated.Characters["old"];
         check("V2 sample is retained as legacy data without changing the new base duration", old.GestationVariationSample == 0 && old.GestationDays(variableRules) == 4);
         check("V2 migration preserves progress, cycle, parent and birth history", old.PregnancyProgress == .5 && old.RecoveryProgress == 1 && old.CycleDay == 28 && old.FatherName == "Dad" && old.Births == 2 && Near(migrated.CardCycleProgress["card.png"], 27d / 28));
+        check("V2 migration limits stored residual to the cap for its pregnancy progress", old.Residual == .75);
         variableRules.GestationVariation = 0;
         check("Old minimum random sample cannot shorten gestation with zero percent", old.GestationDays(variableRules) == 4);
         foreach (double invalid in new[] { -.01, 1.01, double.NaN })

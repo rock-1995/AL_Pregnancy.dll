@@ -12,9 +12,12 @@ internal static class PregnancyRegression
         check("Character cycle is assigned once, not rerolled by scanning", ReferenceEquals(p, world.Register("a", "Female A", 9)) && p.CycleDay == 28);
         check("0 percent never conceives", !Enumerable.Range(0, 1000).Any(_ => PregnancySimulation.Exposure(p, rules, "dad", "Father", random)) && !p.IsPregnant);
         rules.FixedChance = 1;
+        p.Residual = .2;
         check("Fixed 100 percent ignores safe day", PregnancySimulation.Exposure(p, rules, "dad", "Father", random) && p.IsPregnant && p.PregnancyProgress == 0);
+        check("Immediate conception preserves existing residual", p.Residual == .2);
         check("Configured duration and father retained", p.GestationDays(rules) == 280 && p.FatherName == "Father" && p.FatherKey == "dad");
-        check("Cannot conceive again while pregnant", !PregnancySimulation.Exposure(p, rules, "other", "Other", random) && p.FatherKey == "dad");
+        check("Pregnant fixed-mode character gains residual without changing the pregnancy parent",
+            !PregnancySimulation.Exposure(p, rules, "other", "Other", random) && p.Residual == .5 && p.FatherKey == "dad");
         check("Growth before start day is zero", p.Growth(40) == 0);
         p.PregnancyProgress = 40d / 280;
         check("Growth starts at configured day", p.Growth(40) == 0);
@@ -23,6 +26,7 @@ internal static class PregnancyRegression
         p.PregnancyProgress = 279d / 280; world.CardCycleProgress["card.png"] = 27d / 28;
         PregnancySimulation.NextDay(world, rules, random);
         check("Birth occurs once at due day", !p.IsPregnant && p.Births == 1 && p.LastFatherName == "Father" && p.LastBirthDay == 1);
+        check("Birth clears residual and its source", p.Residual == 0 && p.ResidualFatherKey == "");
         check("SVS postpartum cooldown defaults to 180", p.RecoveryProgress == 0 && !PregnancySimulation.Exposure(p, rules, "dad", "Father", random));
         check("Cycle wraps 28 to 1, including directory-only cards", p.CycleDay == 1 && world.CardCycleProgress["card.png"] == 0);
         rules.RecoveryDays = 1;
@@ -32,28 +36,46 @@ internal static class PregnancyRegression
         check("Simple mode has safe normal and danger bands", rules.EventChance(1) == 0 && rules.EventChance(8) == .05 && rules.EventChance(14) == .5 && rules.EventChance(20) == 0);
         rules.SafeChance = 1; p.CycleDay = 1;
         check("Safe chance is configurable up to 100 percent", PregnancySimulation.Exposure(p, rules, "x", "X", random));
+        check("Pregnant simple-mode character gains residual",
+            !PregnancySimulation.Exposure(p, rules, "x", "X", random) && p.Residual == .3);
         check("Ranges may wrap over day 28", PregnancyRules.Within(28, 26, 3) && PregnancyRules.Within(1, 26, 3) && !PregnancyRules.Within(10, 26, 3));
         var complex = new PregnancyWorld();
         var q = complex.Register("b", "Female B", 12);
         rules = new PregnancyRules { Mode = ConceptionMode.ComplexCycle, ComplexChance = 1, ResidualDecay = 1 };
-        check("COM style event stores residual instead of immediate roll", !PregnancySimulation.Exposure(q, rules, "one", "First", random) && q.Residual == 1 && !q.IsPregnant);
+        check("COM style event adds the default 0.3 for daily evaluation",
+            !PregnancySimulation.Exposure(q, rules, "one", "First", random) && q.Residual == .3 && !q.IsPregnant);
         PregnancySimulation.Exposure(q, rules, "two", "Second", random);
-        check("COM residual resets to one and records latest father", q.Residual == 1 && q.ResidualFatherKey == "two");
+        check("COM residual accumulates and records the latest source", q.Residual == .6 && q.ResidualFatherKey == "two");
+        PregnancySimulation.Exposure(q, rules, "two", "Second", random);
+        PregnancySimulation.Exposure(q, rules, "two", "Second", random);
+        check("COM residual caps at one before pregnancy", q.Residual == 1);
         PregnancySimulation.NextDay(complex, rules, random);
         check("Complex non-ovulation day has no conception", !q.IsPregnant && q.CycleDay == 13);
         PregnancySimulation.NextDay(complex, rules, random);
         check("Complex evaluates outgoing day before calendar increment", !q.IsPregnant && q.CycleDay == 14);
         PregnancySimulation.NextDay(complex, rules, random);
-        check("Complex guaranteed conception on ovulation with full residual", q.IsPregnant && q.FatherName == "Second" && q.Residual == 0 && q.PregnancyProgress == 1d / 280);
+        check("Complex conception carries residual into the first day of pregnancy",
+            q.IsPregnant && q.FatherName == "Second" && q.PregnancyProgress == 1d / 280
+            && q.Residual == 1 - .5 / 280 && q.ResidualFatherKey == "two");
         check("COM egg coefficients are 1 and 0.5", rules.Egg(14) == 1 && rules.Egg(15) == .5 && rules.Egg(16) == 0);
         rules.OvulationDay = 28;
         check("Ovulation next day wraps to 1", rules.Egg(28) == 1 && rules.Egg(1) == .5);
+        var midtermWorld = new PregnancyWorld();
+        var midterm = midtermWorld.Register("midterm", "Midterm", 14);
+        midterm.Pregnant = true;
+        midterm.Residual = 1;
+        rules.GestationDays = 2;
+        PregnancySimulation.NextDay(midtermWorld, rules, random);
+        check("Daily progression enforces the half-term cap", midterm.PregnancyProgress == .5 && midterm.Residual == .75);
+        midterm.Residual = .6;
+        check("Pregnant complex-mode events add up to the current cap",
+            !PregnancySimulation.Exposure(midterm, rules, "two", "Second", random) && midterm.Residual == .75);
         var residualWorld = new PregnancyWorld(); var r = residualWorld.Register("c", "C", 1);
         rules = new PregnancyRules { Mode = ConceptionMode.ComplexCycle, ComplexChance = 0 };
         PregnancySimulation.Exposure(r, rules, "dad", "Father", random);
         PregnancySimulation.NextDay(residualWorld, rules, random);
-        check("28-day residual decays by 0.75", Math.Abs(r.Residual - .75) < 1e-9);
-        for (int i = 0; i < 8; i++) PregnancySimulation.NextDay(residualWorld, rules, random);
+        check("Daily residual decay retains 75 percent of the accumulated amount", Math.Abs(r.Residual - .225) < 1e-9);
+        for (int i = 0; i < 3; i++) PregnancySimulation.NextDay(residualWorld, rules, random);
         check("Residual below 0.1 expires with father attribution", r.Residual == 0 && r.ResidualFatherKey == "");
         rules.Mode = ConceptionMode.FixedChance;
         int originalCycle = r.CycleDay;
@@ -80,6 +102,8 @@ internal static class PregnancyRegression
         PregnancyStorage.Commit(slot, hashA, "time A", complex.Clone());
         var loaded = PregnancyStorage.Load(slot, "time A", out _);
         check("Pregnancy save round trips all state", loaded.Characters["b"].PregnancyProgress == 190d / 280 && loaded.Characters["b"].FatherName == "Second" && loaded.WorldId == complex.WorldId);
+        check("Over-cap residual from an existing save is limited on load",
+            loaded.Characters["b"].Residual == 1 - .5 * (190d / 280) && loaded.Characters["b"].ResidualFatherKey == "two");
         loaded.Characters["b"].PregnancyProgress = 200d / 280;
         File.WriteAllText(slot, "Native save B");
         string hashB = PregnancyStorage.Hash(slot);
