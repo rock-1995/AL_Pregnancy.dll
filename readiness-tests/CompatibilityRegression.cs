@@ -13,7 +13,14 @@ internal static class CompatibilityRegression
         var plugins = IL2CPPChainloader.Instance.Plugins;
         var log = PregnancyPlugin.Logger;
         plugins.Clear();
-        PatchCompatibility.Refresh();
+        bool originalLogging = PregnancyPlugin.ConfigLog.Value;
+        PregnancyPlugin.ConfigLog.Value = false;
+        int infos = log.Infos.Count;
+        PatchCompatibility.Refresh(forceLog: true);
+        check("Disabled diagnostics suppress even an explicitly refreshed info status", log.Infos.Count == infos);
+        PregnancyPlugin.ConfigLog.Value = true;
+        PatchCompatibility.Refresh(forceLog: true);
+        check("Enabled diagnostics emit the same status immediately", log.Infos.Count == infos + 1);
         check("Absent optional plugin is reported accurately", PatchCompatibility.Status == "Uncensor: not detected");
         var h = character(true);
         h.GameObject.Renderers[0].name = "o_body";
@@ -73,7 +80,7 @@ internal static class CompatibilityRegression
             check("Loaded optional plugin uses the same native completion path", MorphReadiness.EnterNativeBoundary(h));
             MorphReadiness.ExitNativeBoundary();
         }
-        finally { File.Delete(file); plugins.Clear(); }
+        finally { PregnancyPlugin.ConfigLog.Value = originalLogging; File.Delete(file); plugins.Clear(); }
     }
 }
 
