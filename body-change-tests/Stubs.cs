@@ -130,6 +130,9 @@ namespace ALPregnancy
     internal sealed class Setting<T> { internal T Value;internal Setting(T value){Value=value;} }
     internal sealed class PregnancyPlugin
     {
+        public sealed class LogSetting { public bool Value; }
+        public static readonly LogSetting ConfigLog = new();
+
         internal static Setting<bool> Enabled=new(true);
         internal static readonly Log Logger=new();
     }
