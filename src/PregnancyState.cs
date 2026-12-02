@@ -19,6 +19,7 @@ public sealed class PregnancyRules
     public int DangerEnd { get; set; } = 16;
     public double ComplexChance { get; set; } = .3;
     public int OvulationDay { get; set; } = 14;
+    public double ResidualPerEvent { get; set; } = .3;
     public double ResidualDecay { get; set; } = .75;
     public int GestationDays { get; set; } = 280;
     public double GestationVariation { get; set; }
@@ -97,6 +98,7 @@ public sealed class PregnancyRecord
     // value identifies a record created before appearance sliders were introduced.
     public AppearanceValues Appearance { get; set; }
     [JsonIgnore] public bool IsPregnant => Pregnant;
+    internal double ResidualLimit => IsPregnant ? 1 - .5 * PregnancyProgress : 1;
     public bool CanConceive(PregnancyRules rules) => !IsPregnant && (RecoveryProgress >= 1 || rules.RecoveryDays <= 0);
     public double GestationDays(PregnancyRules rules) => Math.Clamp(rules.GestationDays, 1, 1000);
     public double PregnancyDay(PregnancyRules rules) => PregnancyProgress * GestationDays(rules);
@@ -171,12 +173,15 @@ public static class PregnancySimulation
 {
     public static bool Exposure(PregnancyRecord p, PregnancyRules rules, string fatherKey, string fatherName, Random random)
     {
-        if (!p.CanConceive(rules)) return false;
-        if (rules.Mode == ConceptionMode.ComplexCycle)
+        if (!p.IsPregnant && !p.CanConceive(rules)) return false;
+        if (p.IsPregnant || rules.Mode == ConceptionMode.ComplexCycle)
         {
-            p.Residual = 1;
-            p.ResidualFatherKey = fatherKey;
-            p.ResidualFatherName = fatherName;
+            if (rules.ResidualPerEvent > 0)
+            {
+                p.Residual = Math.Min(p.Residual + rules.ResidualPerEvent, p.ResidualLimit);
+                p.ResidualFatherKey = fatherKey;
+                p.ResidualFatherName = fatherName;
+            }
             return false;
         }
         return TryConceive(p, rules, PregnancyChance.Evaluate(p, rules).EffectiveChance, fatherKey, fatherName, random);
@@ -191,7 +196,6 @@ public static class PregnancySimulation
         p.GrowthStartScale = 1;
         p.FatherKey = fatherKey ?? "";
         p.FatherName = fatherName ?? "";
-        ClearResidual(p);
         return true;
     }
     public static void NextDay(PregnancyWorld world, PregnancyRules rules, Random random, Action<string> report = null)
@@ -224,7 +228,7 @@ public static class PregnancySimulation
             }
             else if (p.RecoveryProgress < 1 && rules.RecoveryDays > 0) p.RecoveryProgress = Advance(p.RecoveryProgress, rules.RecoveryDays);
             // Residual always ages, including while another mode is selected; switching cannot freeze it.
-            p.Residual *= Math.Clamp(rules.ResidualDecay, 0, 1);
+            p.Residual = Math.Min(p.Residual * Math.Clamp(rules.ResidualDecay, 0, 1), p.ResidualLimit);
             if (p.Residual < .1) ClearResidual(p);
             if (rules.RecoveryDays <= 0) p.RecoveryProgress = 1;
             p.CycleProgress = CyclePhase.Next(p.CycleProgress);

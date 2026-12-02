@@ -39,7 +39,8 @@ internal sealed class CollisionDeformation
             for (int i = 0; i < n; i++)
                 if (!BreastExclusion.Contains(excluded, i))
                     result.Blend[i] = VirtualAxisMath.MaterialSurfaceWeight(Vector3.TransformNormal(result.Static[i] - original[i], toReference).Length(),
-                        result.Material[i] * profile.Span, profile, stage, settings, BellyShape.DeformationInfluence(influence[i], result.Material[i] * profile.Span, profile, settings)) * BodyProtection.Keep(protectionKeep, i);
+                        result.Material[i] * profile.Span, Vector3.Transform(result.Static[i],toReference*inverseFrame), profile, stage, settings,
+                        BellyShape.DeformationInfluence(influence[i], result.Material[i] * profile.Span, profile, settings)) * BodyProtection.Keep(protectionKeep, i);
         }
         result.Indices = Enumerable.Range(0, n).Where(i => !BreastExclusion.Contains(excluded, i) &&
             (Vector3.DistanceSquared(original[i], result.Static[i]) > 1e-14f || result.Blend[i] > 0 || result.Candidates[i])).ToArray();

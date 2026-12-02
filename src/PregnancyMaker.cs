@@ -276,7 +276,7 @@ internal static class PregnancyMaker
         tab.Toggle.onValueChanged.AddListener(entry.TabChanged);
         entry.Refresh();
         LayoutRebuilder.MarkLayoutForRebuild(last.transform.parent.Cast<RectTransform>());
-        PregnancyPlugin.Logger.LogInfo("[Pregnancy] Added maker pregnancy tab.");
+        if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo("[Pregnancy] Added maker pregnancy tab.");
     }
 
     private static void CopyRect(RectTransform source, RectTransform destination)

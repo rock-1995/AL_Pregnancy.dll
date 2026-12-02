@@ -41,7 +41,7 @@ public sealed class PregnancyController : MonoBehaviour
             {
                 _visible = !_visible;
                 if (_visible) Scan();
-                PregnancyPlugin.Logger.LogInfo("Preview panel " + (_visible ? "opened" : "closed"));
+                if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo("Preview panel " + (_visible ? "opened" : "closed"));
             }
             if (!PregnancyPlugin.Enabled.Value)
             {
@@ -88,7 +88,7 @@ public sealed class PregnancyController : MonoBehaviour
                 _lease = new MeshLease();
                 _lease.Acquire(_selected, meshes);
                 MorphReadiness.RememberLeasedMeshes(_selected);
-                PregnancyPlugin.Logger.LogInfo($"Preview meshes: readable={_lease.ReadableCount}, skipped-unreadable={_lease.UnreadableCount}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"Preview meshes: readable={_lease.ReadableCount}, skipped-unreadable={_lease.UnreadableCount}");
             }
             if (changes.Visibility) BellyVertexMorph.InvalidateVisibility(Id(_selected));
             BellyVertexMorph.Apply(_selected, Id(_selected), _rate);
@@ -195,7 +195,7 @@ public sealed class PregnancyController : MonoBehaviour
             _window.height = Mathf.Min(610, Screen.height - 30);
             _window.x = Mathf.Clamp(_window.x, 0, Mathf.Max(0, Screen.width - _window.width));
             _window.y = Mathf.Clamp(_window.y, 0, Mathf.Max(0, Screen.height - _window.height));
-            _window = GUI.Window(0x414C50, _window, _draw, "AL Pregnancy 0.3.7 - F8");
+            _window = GUI.Window(0x414C50, _window, _draw, "AL Pregnancy 0.3.15 trial - F8");
         }
         catch (Exception ex)
         {
@@ -233,7 +233,7 @@ public sealed class PregnancyController : MonoBehaviour
                 StopPreview();
                 _selected = human;
                 _status = "Selected. Preview is OFF.";
-                PregnancyPlugin.Logger.LogInfo("Selected " + label);
+                if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo("Selected " + label);
             }
             y += 29;
         }
@@ -407,9 +407,11 @@ public sealed class PregnancyController : MonoBehaviour
         {
             if (smr == null || smr.sharedMesh == null) continue;
             Mesh mesh = smr.sharedMesh;
-            PregnancyPlugin.Logger.LogInfo($"Mesh: renderer={smr.name}, mesh={mesh.name}, readable={mesh.isReadable}, vertices={mesh.vertexCount}, submeshes={mesh.subMeshCount}, blendshapes={mesh.blendShapeCount}");
+            if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"Mesh: renderer={smr.name}, mesh={mesh.name}, readable={mesh.isReadable}, vertices={mesh.vertexCount}, submeshes={mesh.subMeshCount}, blendshapes={mesh.blendShapeCount}");
         }
-        _status = "Diagnostics written to LogOutput.log and AL_Pregnancy/diagnostics/latest-mesh.json";
+        _status = PregnancyPlugin.ConfigLog?.Value == true
+            ? "Diagnostics written to LogOutput.log and AL_Pregnancy/diagnostics/latest-mesh.json"
+            : "Snapshot written to AL_Pregnancy/diagnostics/latest-mesh.json (Detailed logging is off)";
     }
 }
 

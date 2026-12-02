@@ -113,6 +113,67 @@ internal static class VirtualAxisMath
         return baseline + (target - baseline) * join;
     }
 
+    // Keep displacement attachment and surface proximity as separate inputs.
+    // Both are evaluated once in material space, after the complete static shape.
+    internal static float MaterialSurfaceWeight(float displacement, Vector3 original, Vector3 deformed,
+        TorsoProfile torso, float stage, VtxSettings p, float influence = 1f)
+    {
+        float baseline=MaterialSurfaceWeight(displacement,original,torso,stage,p,influence);
+        if(stage<=0 || p.VirtualAxisStrength<=0)return baseline;
+        float materialY=HeightBoundary.Coordinate(original,torso,p);
+        if(materialY>=torso.Navel)return baseline;
+        float proximity=LowerProximity(original,materialY,torso,stage,p,deformed);
+        return baseline+(p.VirtualAxisStrength-baseline)*proximity;
+    }
+
+    internal static float LowerProximity(Vector3 original,float materialY,TorsoProfile torso,float stage,VtxSettings p,Vector3 deformed)
+    {
+        float angle=MathF.Atan2(original.X,original.Z-torso.AxisAt(original.Y));
+        // Same anterior support as the shape field. Keep the existing lower
+        // attachment band; BodyProtection is applied by the caller afterward.
+        // The shape's belly/leg ratio is not a contact test: multiplying it here
+        // would abruptly sever support at the pubic seam even inside the shell.
+        float front=BellyShape.Smooth((MathF.PI*.5f-MathF.Abs(angle))/.30f);
+        if(front==0)return 0;
+        float start=torso.PelvicFloor+Parameter(p.LowerTransitionStart,.02f)*torso.Span;
+        float attachment=LowerAttachment((materialY-start)/NonZero(torso.Span*Parameter(p.LowerTransitionWidth,.60f)),p.LowerTransitionBias);
+        float lower=1-BellyShape.Smooth((materialY-torso.PelvicFloor)/NonZero(torso.Navel-torso.PelvicFloor));
+        float distance=ExteriorDistance(deformed,BellyShape.Growth(torso,stage,p),out var outward);
+        float scale=MathF.Abs(p.SkinClearance)*torso.Span/2.7424295f;
+        // Continue attachment below the volume over the existing displacement
+        // blend length. The outward contact normal supplies direction: no flat
+        // height boundary and no native-bone or vertex-name classification.
+        float down=MathF.Max(0,-outward.Y);
+        float lowerLength=MathF.Abs(p.AxisBlendFull-p.AxisBlendStart)*torso.Span;
+        scale+=MathF.Max(0,lowerLength-scale)*down*down;
+        float near=scale>0?BellyShape.Smooth(1-distance/scale):(distance==0?1:0);
+        // The virtual reference is established at the first occupied-volume
+        // key. Ramp its new proximity contribution continuously from stage zero.
+        float activation=BellyShape.Smooth(stage/(1f/3));
+        return near*activation*front*attachment*lower;
+    }
+
+    // Exact Euclidean distance outside the axis-aligned ellipsoid; inside is
+    // already in contact. Used only while rebuilding the cached skin weights.
+    internal static float ExteriorDistance(Vector3 point,BellyShape.Egg egg)
+        => ExteriorDistance(point,egg,out _);
+    internal static float ExteriorDistance(Vector3 point,BellyShape.Egg egg,out Vector3 outward)
+    {
+        double x=point.X,y=point.Y-(egg.Top+egg.Bottom)*.5f,z=point.Z-egg.AnteriorOffset;
+        double ax=Math.Abs(egg.HalfWidth),ay=Math.Abs((egg.Top-egg.Bottom)*.5f),az=Math.Abs(egg.Depth);
+        ax=Math.Max(ax,1e-6);ay=Math.Max(ay,1e-6);az=Math.Max(az,1e-6);
+        double xx=ax*ax,yy=ay*ay,zz=az*az;
+        double Equation(double t)=>xx*x*x/((xx+t)*(xx+t))+yy*y*y/((yy+t)*(yy+t))+zz*z*z/((zz+t)*(zz+t))-1;
+        if(Equation(0)<=0){outward=Vector3.Zero;return 0;}
+        double lo=0,hi=Math.Max(xx,Math.Max(yy,zz));
+        while(Equation(hi)>0)hi*=2;
+        for(int i=0;i<48;i++){double mid=(lo+hi)*.5;if(Equation(mid)>0)lo=mid;else hi=mid;}
+        double lambda=(lo+hi)*.5,dx=x-xx*x/(xx+lambda),dy=y-yy*y/(yy+lambda),dz=z-zz*z/(zz+lambda);
+        float distance=(float)Math.Sqrt(dx*dx+dy*dy+dz*dz);
+        outward=distance>0?new Vector3((float)dx,(float)dy,(float)dz)/distance:Vector3.Zero;
+        return distance;
+    }
+
     // Bias the interior of the same material interval, preserving both endpoint
     // values and zero endpoint slopes. The explicit zero branch keeps old
     // settings bit-for-bit identical, including configs without the new field.

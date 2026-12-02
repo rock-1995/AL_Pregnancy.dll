@@ -86,7 +86,7 @@ internal static class BodyChangeRuntime
             var delta = BodyChangeValues.Difference(LoadCard("base"), LoadCard("reference"));
             ReleaseAll();
             _delta = delta;
-            PregnancyPlugin.Logger.LogInfo($"[Body changes] Loaded reference - base: {delta.Shape.Count(v => v != 0)} body sliders, {delta.Extra.Count(v => v != 0)} extra morph controls, nipple color={delta.Nipple != default(Color)}.");
+            if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"[Body changes] Loaded reference - base: {delta.Shape.Count(v => v != 0)} body sliders, {delta.Extra.Count(v => v != 0)} extra morph controls, nipple color={delta.Nipple != default(Color)}.");
         }
         catch (Exception ex)
         {

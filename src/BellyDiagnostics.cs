@@ -117,7 +117,7 @@ internal static partial class BellyVertexMorph
             File.WriteAllText(path, JsonSerializer.Serialize(new { version = "0.2.47", deformationMode = "native-completion-material-height-no-boundary-rings", frame, anatomy = state?.Profile, virtualAxis, upperFold,
                 collision = CollisionSnapshot(human),
                 navelResponse=BellyShape.NavelStageResponse(state?.LastAppliedRate??0,BellyDeformSettings.Vtx), settings = BellyDeformSettings.Vtx, meshes }, options));
-            Log.LogInfo("[VtxDump] Geometry snapshot written: " + path);
+            if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[VtxDump] Geometry snapshot written: " + path);
         }
         catch (Exception ex) { Log.LogWarning("[VtxDump] Geometry snapshot: " + ex); }
     }

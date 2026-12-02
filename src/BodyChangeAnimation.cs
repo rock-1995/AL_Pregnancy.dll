@@ -80,7 +80,7 @@ internal static class BodyChangeAnimation
         var actors = controller?._actors;
         if (actors == null || !actors.Any(a => a?.Human?.Pointer == human?.Pointer)) return false;
         using (AnimatorReadScope.Begin(controller)) controller.UpdateAnimeParam();
-        PregnancyPlugin.Logger.LogInfo("[Animation contact] Refreshed native animator parameters after body change.");
+        if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo("[Animation contact] Refreshed native animator parameters after body change.");
         return true;
     }
 

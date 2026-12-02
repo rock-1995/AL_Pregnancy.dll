@@ -79,7 +79,11 @@ internal static class PregnancyRuntime
             PregnancyPlugin.Logger.LogError(ex);
         }
     }
-    private static void Log(string text) => PregnancyPlugin.Logger.LogInfo("[Pregnancy] " + text);
+    private static void Log(string text)
+    {
+        if (PregnancyPlugin.ConfigLog?.Value == true)
+            PregnancyPlugin.Logger.LogInfo("[Pregnancy] " + text);
+    }
     private static void Report(string text) { LastEvent = text; Log(text); }
     private static SaveData Current()
     {
@@ -134,7 +138,7 @@ internal static class PregnancyRuntime
         }
         catch (Exception ex)
         {
-            Log("Debug edit failed: " + ex.Message);
+            PregnancyPlugin.Logger.LogWarning("[Pregnancy] Debug edit failed: " + ex);
             return false;
         }
     }
@@ -289,12 +293,12 @@ internal static class PregnancyRuntime
     private static void BeforeTime(Cycle __instance)
     {
         try { var data = Current(); if (Active && Same(data) && data.Cycle?.Pointer == __instance.Pointer) ObserveTime(data); }
-        catch (Exception ex) { Log("Day prefix: " + ex.Message); }
+        catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Day prefix: " + ex); }
     }
     private static void AfterTime(Cycle __instance)
     {
         try { var data = Current(); if (Active && Same(data) && data.Cycle?.Pointer == __instance.Pointer) ObserveTime(data); }
-        catch (Exception ex) { Log("Day postfix: " + ex.Message); }
+        catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Day postfix: " + ex); }
     }
     private static void AfterCounter(Counter __instance, int category, Counter.Target target, Counter.Kind kind)
     {
@@ -333,18 +337,26 @@ internal static class PregnancyRuntime
             var father = fathers[0];
             var rules = PregnancyConfig.Rules;
             var chance = PregnancyChance.Evaluate(p, rules);
-            Log($"Conception check: {p.Name}, mode={rules.Mode}, cycle={p.CycleDay}, base={chance.BaseChance:P2}, residual={chance.ResidualFactor:F3}, egg={chance.EggFactor:F2}, effectiveBeforeEvent={chance.EffectiveChance:P2}, reason={chance.Reason}, eligible={p.CanConceive(rules)}, history={eventKey}.");
+            Log($"Conception check: {p.Name}, mode={rules.Mode}, cycle={p.CycleDay}, base={chance.BaseChance:P2}, residualFactor={chance.ResidualFactor:F3}, egg={chance.EggFactor:F2}, effectiveBeforeEvent={chance.EffectiveChance:P2}, reason={chance.Reason}, eligible={p.CanConceive(rules)}, history={eventKey}.");
             bool conceived = PregnancySimulation.Exposure(p, rules,
                 father.Actor?.BaseData == null ? father.Data?.About?.dataID ?? father.Name : ActorKey(father.Actor.BaseData), father.Name, Random);
-            if (conceived) { PublishAppearance(p); BindAppearances(data); }
-            Report(p.Name + (conceived ? ": conceived; father " + p.FatherName : p.CanConceive(rules) && rules.Mode == ConceptionMode.ComplexCycle ? ": residual set to 1; daily check pending" : ": conception event checked (no new pregnancy)"));
+            if (conceived)
+            {
+                PublishAppearance(p);
+                BindAppearances(data);
+                Report(p.Name + ": conceived; father " + p.FatherName);
+            }
+            else if (p.IsPregnant) Report($"{p.Name}: pregnant, residual {p.Residual:F3}");
+            else if (rules.Mode == ConceptionMode.ComplexCycle && p.CanConceive(rules))
+                Report($"{p.Name}: residual {p.Residual:F3}, daily check pending");
+            else Report(p.Name + ": conception event checked (no new pregnancy)");
         }
         catch (Exception ex) { PregnancyPlugin.Logger.LogError("[Pregnancy] Event: " + ex); }
     }
     private static void BeforeLoad(string fileName)
     {
         try { FinishWrites(true); _loadRequest = fileName; }
-        catch (Exception ex) { Log("Before load: " + ex.Message); }
+        catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Before load: " + ex); }
     }
     private static void AfterSetSaveData(Game __instance)
     {
@@ -354,7 +366,7 @@ internal static class PregnancyRuntime
             if (data != null && data.Ready && (!Same(data) || _loadRequest != null)) Activate(data);
             else if (!Same(data) || _loadRequest != null) SuspendWorld();
         }
-        catch (Exception ex) { Log("Set save: " + ex.Message); }
+        catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Set save: " + ex); }
     }
     private static void AfterInitialize(SaveData __instance)
     {
@@ -374,7 +386,7 @@ internal static class PregnancyRuntime
                 SaveCopies[__instance.Pointer] = (__instance, World.Clone());
             }
         }
-        catch (Exception ex) { Log("Copy save: " + ex.Message); }
+        catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Copy save: " + ex); }
     }
     private static void BeforeSave(SaveData __instance, string fileName, bool isAuto)
     {
@@ -413,7 +425,7 @@ internal static class PregnancyRuntime
                 if (matches.Length != 1)
                 {
                     foreach (var match in matches) Writes.Remove(match);
-                    if (matches.Length > 1) Log("Ambiguous overlapping save requests; companions not written.");
+                    if (matches.Length > 1) PregnancyPlugin.Logger.LogWarning("[Pregnancy] Ambiguous overlapping save requests; companions not written.");
                     return;
                 }
                 var pending = matches[0];
@@ -426,7 +438,7 @@ internal static class PregnancyRuntime
                 {
                     foreach (var other in overlapping) Writes.Remove(other);
                     Writes.Remove(pending);
-                    Log("Overlapping native writes to " + path + "; companions not written.");
+                    PregnancyPlugin.Logger.LogWarning("[Pregnancy] Overlapping native writes to " + path + "; companions not written.");
                     return;
                 }
                 pending.Resolve(path);
@@ -435,7 +447,7 @@ internal static class PregnancyRuntime
                 Log($"Native save target resolved: requested={fileName}, auto={isAuto}, actual={path}");
             }
         }
-        catch (Exception ex) { Log("Native save target: " + ex.Message); }
+        catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Native save target: " + ex); }
     }
     private static void AfterSave(SaveData __instance) => AfterSaveTime(__instance);
     private static void AfterSaveTime(SaveData __instance)
@@ -450,7 +462,7 @@ internal static class PregnancyRuntime
                     p.ExpectedStamp = stamp;
                 }
         }
-        catch (Exception ex) { Log("Save timestamp: " + ex.Message); }
+        catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Save timestamp: " + ex); }
     }
     private static void FinishWrites(bool flushClosed = false)
     {
@@ -479,11 +491,11 @@ internal static class PregnancyRuntime
                 Log(Status + "; SHA256=" + hash);
             }
             catch (IOException) { /* Native asynchronous writer still owns the file; retry on next tick. */ }
-            catch (Exception ex) { Log("Companion save: " + ex.Message); }
+            catch (Exception ex) { PregnancyPlugin.Logger.LogWarning("[Pregnancy] Companion save: " + ex); }
             finally
             {
                 if ((DateTime.UtcNow - p.Started).TotalSeconds > 120 && Writes.Remove(p))
-                    Log("Native save did not complete in 120 seconds; previous companion retained; unsaved state stays in memory: " + (p.Path ?? p.RequestedName));
+                    PregnancyPlugin.Logger.LogWarning("[Pregnancy] Native save did not complete in 120 seconds; previous companion retained; unsaved state stays in memory: " + (p.Path ?? p.RequestedName));
             }
         }
     }

@@ -12,9 +12,7 @@ public static class PregnancyMigration
         if (version == 4)
         {
             ValidateAppearanceJson(json);
-            var current = JsonSerializer.Deserialize<PregnancyWorld>(json.GetRawText());
-            current.Validate();
-            return current;
+            return ValidateAndLimitResidual(JsonSerializer.Deserialize<PregnancyWorld>(json.GetRawText()));
         }
         if (version == 3)
             return AddAppearance(JsonSerializer.Deserialize<PregnancyWorld>(json.GetRawText()), rules, bodyBirths);
@@ -78,7 +76,14 @@ public static class PregnancyMigration
             };
         }
         world.Version = 4;
+        return ValidateAndLimitResidual(world);
+    }
+
+    private static PregnancyWorld ValidateAndLimitResidual(PregnancyWorld world)
+    {
         world.Validate();
+        foreach (var record in world.Characters.Values)
+            record.Residual = Math.Min(record.Residual, record.ResidualLimit);
         return world;
     }
 

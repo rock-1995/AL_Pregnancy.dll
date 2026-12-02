@@ -20,7 +20,7 @@ internal static class PatchCompatibility
         // validate those at native completion for both gameplay and preview.
         if (next != Status || forceLog)
         {
-            if (loaded || !installed) PregnancyPlugin.Logger.LogInfo(next);
+            if (loaded || !installed) { if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo(next); }
             else PregnancyPlugin.Logger.LogWarning(next + " Check its startup error in LogOutput.log; restart to restore Uncensor's own features. Pregnancy deformation is not disabled by this optional plugin.");
         }
         Status = next;

@@ -67,10 +67,10 @@ internal static class BodyMeshSelection
             }
             bool active = smr.gameObject.activeInHierarchy && smr.enabled;
             long score = TorsoSelectionPolicy.Score(mesh.name, mesh.isReadable, MeshLease.Owns(mesh), bindFrame, abdomen, active);
-            PregnancyPlugin.Logger.LogInfo($"BodyCandidate: renderer={smr.name}, mesh={mesh.name}, active={active}, readable={mesh.isReadable}, vertices={mesh.vertexCount}, waist={waist}, spine={spine}, abdomenVertices={abdomen}, score={score}");
+            if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"BodyCandidate: renderer={smr.name}, mesh={mesh.name}, active={active}, readable={mesh.isReadable}, vertices={mesh.vertexCount}, waist={waist}, spine={spine}, abdomenVertices={abdomen}, score={score}");
             if (score > bestScore) { best = smr; bestScore = score; }
         }
-        PregnancyPlugin.Logger.LogInfo("BodySelected: " + (best == null ? "NONE (no torso with valid rest-pose bones)" : best.sharedMesh.name + " bounds=" + best.sharedMesh.bounds));
+        if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo("BodySelected: " + (best == null ? "NONE (no torso with valid rest-pose bones)" : best.sharedMesh.name + " bounds=" + best.sharedMesh.bounds));
         return best;
     }
 

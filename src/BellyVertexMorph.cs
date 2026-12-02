@@ -509,28 +509,28 @@ namespace ALPregnancy
 
         public static void DumpInfo(Human human, int charaId)
         {
-            Log.LogInfo($"[VtxDump] ===== charaId={charaId} =====");
-            if (human == null) { Log.LogInfo("[VtxDump] human is null"); return; }
+            if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump] ===== charaId={charaId} =====");
+            if (human == null) { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[VtxDump] human is null"); return; }
             try
             {
                 var all = human.GameObject.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-                Log.LogInfo($"[VtxDump] SMRs: {all?.Count ?? 0}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump] SMRs: {all?.Count ?? 0}");
                 if (all != null)
                     foreach (var s in all)
                     {
                         if (s == null) continue;
                         int bp = 0; try { bp = s.sharedMesh?.bindposes?.Length ?? 0; } catch { bp = -1; }
                         int bc = 0; try { bc = s.bones?.Length ?? 0; } catch { bc = -1; }
-                        Log.LogInfo($"[VtxDump]  \"{s.name}\" verts={s.sharedMesh?.vertexCount ?? -1} " +
+                        if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump]  \"{s.name}\" verts={s.sharedMesh?.vertexCount ?? -1} " +
                                     $"bp={bp} bones={bc} active={s.gameObject.activeInHierarchy} face={IsFaceMesh(s)}");
                     }
             }
-            catch (Exception e) { Log.LogInfo("[VtxDump] SMR scan: " + e.Message); }
+            catch (Exception e) { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[VtxDump] SMR scan: " + e.Message); }
 
             try
             {
                 var allTf = human.GameObject.GetComponentsInChildren<Transform>(true);
-                Log.LogInfo($"[VtxDump] Transforms: {allTf?.Count ?? 0}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump] Transforms: {allTf?.Count ?? 0}");
                 Transform pelvis = null, spine = null;
                 if (allTf != null)
                     foreach (var tf in allTf)
@@ -539,21 +539,21 @@ namespace ALPregnancy
                         if (pelvis == null && ArrHas(PelvisBones, tf.name)) pelvis = tf;
                         if (spine  == null && ArrHas(SpineBones,  tf.name)) spine  = tf;
                     }
-                Log.LogInfo($"[VtxDump] pelvis={pelvis?.name ?? "NOT FOUND"} spine={spine?.name ?? "NOT FOUND"}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump] pelvis={pelvis?.name ?? "NOT FOUND"} spine={spine?.name ?? "NOT FOUND"}");
             }
-            catch (Exception e) { Log.LogInfo("[VtxDump] hierarchy: " + e.Message); }
+            catch (Exception e) { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[VtxDump] hierarchy: " + e.Message); }
 
             long dumpKey = StateKey(charaId, human.Pointer);
             if (_state.TryGetValue(dumpKey, out var st))
             {
-                Log.LogInfo($"[VtxDump] bones={st.BonesFound} frame={st.FrameValid} rate={st.LastAppliedRate:F3}");
-                Log.LogInfo($"[VtxDump]  pelvisTf={st.PelvisTf?.name ?? "null"} spineTf={st.SpineTf?.name ?? "null"}");
-                Log.LogInfo($"[VtxDump]  pelvisIdx={st.PelvisIdx} spineIdx={st.SpineIdx}");
-                Log.LogInfo($"[VtxDump]  bellyBones={st.BellyBoneIdxSet?.Count ?? -1} legBones={st.LegBoneIdxSet?.Count ?? -1}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump] bones={st.BonesFound} frame={st.FrameValid} rate={st.LastAppliedRate:F3}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump]  pelvisTf={st.PelvisTf?.name ?? "null"} spineTf={st.SpineTf?.name ?? "null"}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump]  pelvisIdx={st.PelvisIdx} spineIdx={st.SpineIdx}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump]  bellyBones={st.BellyBoneIdxSet?.Count ?? -1} legBones={st.LegBoneIdxSet?.Count ?? -1}");
                 if (st.FrameValid)
-                    Log.LogInfo($"[VtxDump]  center={st.Frame.Center} boneLen={st.Frame.BoneLen:F4}");
+                    { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump]  center={st.Frame.Center} boneLen={st.Frame.BoneLen:F4}"); }
             }
-            else Log.LogInfo("[VtxDump] no cached state");
+            else { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[VtxDump] no cached state"); }
 
             if (_records.TryGetValue(dumpKey, out var recs))
                 foreach (var rec in recs)
@@ -561,7 +561,7 @@ namespace ALPregnancy
                     if (rec == null) continue;
                     int masked = 0;
                     if (rec.BellyMask != null) foreach (var m in rec.BellyMask) if (m) masked++;
-                    Log.LogInfo($"[VtxDump]  MeshRecord mesh={rec.Mesh?.name} " +
+                    if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump]  MeshRecord mesh={rec.Mesh?.name} " +
                                 $"origVerts={rec.OrigVerts?.Length ?? -1} bellyMask={masked}/{rec.BellyMask?.Length ?? 0}");
                     try
                     {
@@ -579,12 +579,12 @@ namespace ALPregnancy
                         }
                         bool attached = rec.Renderer != null && rec.Renderer.sharedMesh == rec.Mesh;
                         bool active = rec.Renderer != null && rec.Renderer.enabled && rec.Renderer.gameObject.activeInHierarchy;
-                        Log.LogInfo($"[VtxDump] Readback mesh={rec.Mesh.name} attached={attached} active={active} liveMoved={liveMoved} mismatches={mismatches} maxMeshDelta={maxDelta:F5}");
+                        if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump] Readback mesh={rec.Mesh.name} attached={attached} active={active} liveMoved={liveMoved} mismatches={mismatches} maxMeshDelta={maxDelta:F5}");
                     }
                     catch (Exception ex) { Log.LogWarning("[VtxDump] Readback: " + ex); }
             }
             WriteGeometrySnapshot(human, st, recs);
-            Log.LogInfo($"[VtxDump] ===== end =====");
+            if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VtxDump] ===== end =====");
         }
 
         /// <summary>
@@ -598,12 +598,12 @@ namespace ALPregnancy
         /// </summary>
         public static void DumpNormalRecomputeDetail(Human human, int charaId)
         {
-            Log.LogInfo($"[NRDump] ===== charaId={charaId} normal-recompute detail =====");
-            if (human == null) { Log.LogInfo("[NRDump] human is null"); return; }
+            if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[NRDump] ===== charaId={charaId} normal-recompute detail =====");
+            if (human == null) { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[NRDump] human is null"); return; }
 
             long key = StateKey(charaId, human.Pointer);
             if (!_records.TryGetValue(key, out var recs) || recs == null || recs.Count == 0)
-            { Log.LogInfo("[NRDump] no mesh records — run Apply first"); return; }
+            { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[NRDump] no mesh records — run Apply first"); return; }
 
             foreach (var rec in recs)
             {
@@ -617,19 +617,19 @@ namespace ALPregnancy
                 bool   hasWG    = rec.NormalWeldGroup != null && rec.NormalWeldGroup.Length == n;
                 bool   deformed = rec.AppliedSig != 0 && rec.LastNewV != null && rec.LastNewV.Length == n;
 
-                Log.LogInfo(
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo(
                     $"[NRDump] Mesh=\"{mName}\" n={n} deformed={deformed} " +
                     $"breastWeights={hasBW} origNormals={hasON} origTangents={hasOT} " +
                     $"weldGroup={hasWG} appliedSig={rec.AppliedSig}");
 
                 if (n == 0 || !hasBW)
-                { Log.LogInfo("[NRDump]  (no breast weights — skip)"); continue; }
+                { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[NRDump]  (no breast weights — skip)"); continue; }
 
                 // Count breast-weighted verts
                 int breastCount = 0;
                 for (int i = 0; i < n; i++) if (rec.BreastWeights[i] > 0f) breastCount++;
-                Log.LogInfo($"[NRDump]  breastVerts={breastCount}/{n}");
-                if (breastCount == 0) { Log.LogInfo("[NRDump]  (none have bw>0 — skip)"); continue; }
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[NRDump]  breastVerts={breastCount}/{n}");
+                if (breastCount == 0) { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[NRDump]  (none have bw>0 — skip)"); continue; }
 
                 // Use deformed verts if available, else original
                 var curVerts = deformed ? rec.LastNewV : rec.OrigVerts;
@@ -638,12 +638,12 @@ namespace ALPregnancy
                 Vector3[] recalcN = hasWG
                     ? ComputeWeldedNormalsOffline(mesh, curVerts, rec.NormalWeldGroup)
                     : null;
-                Log.LogInfo($"[NRDump]  offline recalcNormals: {(recalcN != null ? "OK" : "FAILED")}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[NRDump]  offline recalcNormals: {(recalcN != null ? "OK" : "FAILED")}");
 
                 // Current live normals on the mesh (as they are right now after all pipeline stages)
                 Vector3[] liveN = null;
                 try { liveN = mesh.normals; } catch { }
-                Log.LogInfo($"[NRDump]  live mesh normals: {(liveN != null ? liveN.Length.ToString() : "null")}");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[NRDump]  live mesh normals: {(liveN != null ? liveN.Length.ToString() : "null")}");
 
                 // Report UV split copies sharing a breast-weighted position.
                 // Full protection (including normal restoration) shares welds.
@@ -657,12 +657,12 @@ namespace ALPregnancy
                     for (int i = 0; i < n; i++)
                         if (rec.BreastWeights[i] <= 0f && breastReps.Contains(rec.NormalWeldGroup[i]))
                             contaminated++;
-                    Log.LogInfo($"[NRDump]  non-breast verts sharing weld-group with breast verts: {contaminated}");
+                    if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[NRDump]  non-breast verts sharing weld-group with breast verts: {contaminated}");
                 }
 
                 // Per-breast-vertex detail
-                Log.LogInfo("[NRDump]  -- per-breast-vert (bw>0) --");
-                Log.LogInfo("[NRDump]   idx    bw      disp     wRep  origNormal              recalcNormal            liveNormal              changed  restored");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[NRDump]  -- per-breast-vert (bw>0) --");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("[NRDump]   idx    bw      disp     wRep  origNormal              recalcNormal            liveNormal              changed  restored");
                 int logCount = 0;
                 for (int i = 0; i < n; i++)
                 {
@@ -682,7 +682,7 @@ namespace ALPregnancy
                     // Partial breast weights now retain normals for their deformed surface.
                     bool restored = hasON && BreastExclusion.Contains(rec.BreastExcluded, i);
 
-                    Log.LogInfo(
+                    if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo(
                         "[NRDump]  " +
                         i.ToString().PadLeft(5) + " " +
                         bw.ToString("F4").PadLeft(6) + " " +
@@ -694,10 +694,10 @@ namespace ALPregnancy
                         (changed ? "YES" : "no ") + "  " + (restored ? "YES" : "no "));
                     logCount++;
                 }
-                Log.LogInfo($"[NRDump]  -- end: {logCount} breast verts logged --");
+                if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[NRDump]  -- end: {logCount} breast verts logged --");
             }
 
-            Log.LogInfo($"[NRDump] ===== end =====");
+            if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[NRDump] ===== end =====");
         }
 
         private static bool SpyDetectHumanMeshChange(Human human, int charaId, float rate, CharaState st)
@@ -1508,6 +1508,24 @@ namespace ALPregnancy
                 if (bodySMR != null && smr == bodySMR) return false;
                 if (bodySMR?.sharedMesh != null && smr.sharedMesh == bodySMR.sharedMesh) return false;
                 if ((requireReadable && !smr.sharedMesh.isReadable) || smr.sharedMesh.vertexCount <= 0) return false;
+                // Keep existing body layers on their original path. Every other
+                // non-body mesh is eligible, regardless of its name or parent path.
+                return !IsBodyLayerSMR(smr, bodySMR, requireReadable);
+            }
+            catch { return false; }
+        }
+
+        // Preserve 0.3.7's body-layer classification, including overlapping names.
+        // This result only selects that route; it no longer gates morph eligibility.
+        private static bool IsNamedClothSMR(SkinnedMeshRenderer smr, SkinnedMeshRenderer bodySMR, bool requireReadable = true)
+        {
+            try
+            {
+                if (smr == null || smr.sharedMesh == null) return false;
+                if (BodyMeshSelection.IsBodyPiece(smr)) return false;
+                if (bodySMR != null && smr == bodySMR) return false;
+                if (bodySMR?.sharedMesh != null && smr.sharedMesh == bodySMR.sharedMesh) return false;
+                if ((requireReadable && !smr.sharedMesh.isReadable) || smr.sharedMesh.vertexCount <= 0) return false;
                 if (IsFaceMesh(smr)) return false;
                 if (IsAccessoryAnchorPath(smr.transform)) return false;
 
@@ -1549,16 +1567,16 @@ namespace ALPregnancy
             return false;
         }
 
-        private static bool IsBodyLayerSMR(SkinnedMeshRenderer smr, SkinnedMeshRenderer bodySMR)
+        private static bool IsBodyLayerSMR(SkinnedMeshRenderer smr, SkinnedMeshRenderer bodySMR, bool requireReadable = true)
         {
             try
             {
                 if (smr == null || smr.sharedMesh == null) return false;
                 if (bodySMR != null && smr == bodySMR) return false;
                 if (bodySMR?.sharedMesh != null && smr.sharedMesh == bodySMR.sharedMesh) return false;
-                if (!smr.sharedMesh.isReadable || smr.sharedMesh.vertexCount <= 0) return false;
+                if ((requireReadable && !smr.sharedMesh.isReadable) || smr.sharedMesh.vertexCount <= 0) return false;
                 if (IsFaceMesh(smr)) return false;
-                if (IsBodyMorphClothSMR(smr, bodySMR)) return false;
+                if (IsNamedClothSMR(smr, bodySMR, requireReadable)) return false;
 
                 string id = ((smr.name ?? "") + "/" + (smr.sharedMesh.name ?? "") + "/" + PathOf(smr.transform)).ToLowerInvariant();
                 if (id.Contains("o_hit_") || id.Contains("/n_cm_hit/") || id.Contains("/n_cf_hit/"))

@@ -22,7 +22,6 @@ public static class PregnancyDebugActions
                 p.RecoveryProgress = 1;
                 p.FatherKey = "debug";
                 p.FatherName = "Debug (manual)";
-                ClearResidual(p);
                 return true;
             case PregnancyDebugCommand.ClearPregnancy:
                 if (!p.IsPregnant && p.RecoveryProgress == 1 && p.Residual == 0 &&
@@ -39,6 +38,7 @@ public static class PregnancyDebugActions
             case PregnancyDebugCommand.SetProgress:
                 if (!p.IsPregnant || !double.IsFinite(value) || value < 0 || value > 1 || p.PregnancyProgress == value) return false;
                 p.PregnancyProgress = value;
+                p.Residual = Math.Min(p.Residual, p.ResidualLimit);
                 return true;
             case PregnancyDebugCommand.SetRecoveryProgress:
                 if (p.IsPregnant || !double.IsFinite(value) || value < 0 || value > 1 || p.RecoveryProgress == value) return false;

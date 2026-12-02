@@ -190,12 +190,12 @@ internal static partial class BellyVertexMorph
             // Keep the skin update alive while recovering from an old culled frame.
             renderer.updateWhenOffscreen=true;
             attached++;
-            Log.LogInfo($"[VirtualAxis] mesh={mesh.name} virtualVertices={alpha.Count(x=>x>0)} paletteStart={index} virtualSlots={recipeCount}; exact four-weight factorization");
-            if(binding.Skirt!=null)Log.LogInfo($"[SkirtDrape] mesh={mesh.name} bones={binding.Skirt.Plan.Controlled.Count(x=>x)} released={binding.Skirt.Plan.Released.Count(x=>x)} slots={recipeCount}; bind-space area-weighted support; native rotations retained");
+            if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VirtualAxis] mesh={mesh.name} virtualVertices={alpha.Count(x=>x>0)} paletteStart={index} virtualSlots={recipeCount}; exact four-weight factorization");
+            if(binding.Skirt!=null){ if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[SkirtDrape] mesh={mesh.name} bones={binding.Skirt.Plan.Controlled.Count(x=>x)} released={binding.Skirt.Plan.Released.Count(x=>x)} slots={recipeCount}; bind-space area-weighted support; native rotations retained"); }
         }
         if(!records.Any(r=>r.Virtual!=null)){state.Virtual=null;return;}
         if(newRig || attached>0)
-            Log.LogInfo($"[VirtualAxis] stage={stage:F3} pelvis={state.Virtual.Pelvis.name} spine={state.Virtual.Spine.name} anchor={state.Virtual.Reference.Anchor} upper={state.Virtual.Reference.Upper}; attached={attached} rig={(newRig ? "new" : "reused")}; no hierarchy bones added");
+            { if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[VirtualAxis] stage={stage:F3} pelvis={state.Virtual.Pelvis.name} spine={state.Virtual.Spine.name} anchor={state.Virtual.Reference.Anchor} upper={state.Virtual.Reference.Upper}; attached={attached} rig={(newRig ? "new" : "reused")}; no hierarchy bones added"); }
         // Rest-height attachment replaces the per-pose geometric support pass.
         UpdateVirtualState(state,records);
     }
@@ -214,7 +214,7 @@ internal static partial class BellyVertexMorph
             var o=NVector.Transform(new NVector(record.OrigVerts[i].x,record.OrigVerts[i].y,record.OrigVerts[i].z),record.ToReference);
             var n=NVector.Transform(new NVector(record.LastNewV[i].x,record.LastNewV[i].y,record.LastNewV[i].z),record.ToReference);
             var material=NVector.Transform(o,inverseFrame);
-            alpha[i]=VirtualAxisMath.MaterialSurfaceWeight(NVector.Distance(o,n),material,state.Profile,stage,settings,
+            alpha[i]=VirtualAxisMath.MaterialSurfaceWeight(NVector.Distance(o,n),material,NVector.Transform(n,inverseFrame),state.Profile,stage,settings,
                 BellyShape.DeformationInfluence(record.BellyInfluence==null ? 1 : record.BellyInfluence[i],material,state.Profile,settings));
             alpha[i]*=BodyProtection.Keep(record.ProtectionKeep,i);
             if(BreastExclusion.Contains(record.BreastExcluded,i) || settings.VirtualAxisStrength<=0)alpha[i]=0;

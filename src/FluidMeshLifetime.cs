@@ -72,7 +72,7 @@ internal static class FluidMeshLifetime
                 Pending.Remove(pair.Key);
             }
             if (repaired > 0)
-                PregnancyPlugin.Logger.LogInfo($"[Mesh lifetime] Restored and verified {repaired} FluidFlow cached mesh reference(s) via native IList before retiring clones.");
+                { if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"[Mesh lifetime] Restored and verified {repaired} FluidFlow cached mesh reference(s) via native IList before retiring clones."); }
             _reportedFailure = false;
         }
         catch (Exception ex)

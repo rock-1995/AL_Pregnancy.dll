@@ -10,7 +10,7 @@ internal static class PregnancyConfig
     internal static string LastChange { get; private set; } = "Current F1 values are live";
     internal static ConfigEntry<bool> Gameplay;
     internal static ConfigEntry<ConceptionMode> Mode;
-    internal static ConfigEntry<float> Fixed, Safe, Normal, Danger, Complex, Decay, Variation;
+    internal static ConfigEntry<float> Fixed, Safe, Normal, Danger, Complex, ResidualPerEvent, Decay, Variation;
     internal static ConfigEntry<float> GrowthStart, GrowthEarlyEnd, GrowthMiddleEnd, GrowthLateStart;
     internal static ConfigEntry<int> NormalStart, NormalEnd, DangerStart, DangerEnd, Ovulation, Gestation, Recovery;
     internal static ConfigEntry<int> BodyBirths, BodyLower, BodyUpper;
@@ -26,7 +26,9 @@ internal static class PregnancyConfig
         Normal = Percent("Normal chance percent", 5, "Conception probability during the normal phase in SimpleCycle mode.");
         Danger = Percent("Danger chance percent", 50, "Conception probability during the fertile phase in SimpleCycle mode.");
         Complex = Percent("Complex base chance percent", 30, "Daily probability in ComplexCycle mode = this value x residual factor x ovulation factor. The ovulation factor is 1 on ovulation day, 0.5 on the following day, and 0 otherwise.");
-        Decay = Percent("Residual retained percent", 75, "Percentage of the residual factor retained after each daily calculation in ComplexCycle mode. Values below 0.1 are cleared.");
+        ResidualPerEvent = config.Bind("Pregnancy probabilities", "Residual added per event", .3f,
+            new ConfigDescription("Amount added per qualifying event in ComplexCycle or while pregnant in any mode. Zero disables additions. The cap falls from 1 to 0.5 with pregnancy progress.", new AcceptableValueRange<float>(0, 1)));
+        Decay = Percent("Residual retained percent", 75, "Percentage of the residual factor retained each game day. Values below 0.1 after daily processing are cleared.");
         ConfigEntry<int> Day(string key, int value, string help) => config.Bind("Pregnancy cycle", key, value, new ConfigDescription(help, new AcceptableValueRange<int>(1, 28)));
         NormalStart = Day("Normal start", 8, "First day of the normal phase, inclusive. Ranges may wrap across the 28-day cycle boundary.");
         NormalEnd = Day("Normal end", 19, "Last day of the normal phase, inclusive.");
@@ -66,7 +68,8 @@ internal static class PregnancyConfig
     {
         Mode = Mode.Value, FixedChance = Fixed.Value / 100d, SafeChance = Safe.Value / 100d,
         NormalChance = Normal.Value / 100d, DangerChance = Danger.Value / 100d, ComplexChance = Complex.Value / 100d,
-        ResidualDecay = Decay.Value / 100d, NormalStart = NormalStart.Value, NormalEnd = NormalEnd.Value,
+        ResidualPerEvent = ResidualPerEvent.Value, ResidualDecay = Decay.Value / 100d,
+        NormalStart = NormalStart.Value, NormalEnd = NormalEnd.Value,
         DangerStart = DangerStart.Value, DangerEnd = DangerEnd.Value, OvulationDay = Ovulation.Value,
         GestationDays = Gestation.Value, GestationVariation = Variation.Value / 100d, RecoveryDays = Recovery.Value,
         GrowthStart = GrowthStart.Value / 100d, GrowthEarlyEnd = GrowthEarlyEnd.Value / 100d,

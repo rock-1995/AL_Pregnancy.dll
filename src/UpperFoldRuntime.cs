@@ -135,7 +135,7 @@ internal static partial class BellyVertexMorph
         var all = meshes.Concat(sources).Distinct().ToArray();
         foreach (var mesh in all) mesh.Indices = Enumerable.Range(0, mesh.Base.Length).Where(i => mesh.Needed[i]).ToArray();
         state.Virtual.Fold = new FoldRig { Field = field, Sources = sources, Meshes = meshes.ToArray(), AllMeshes = all, Posed = new NVector[field.Probes.Length], Frame = frame, Span = span };
-        Log.LogInfo($"[UpperFold] prepared sectors={field.ValidColumns}/{UpperFoldSupport.Columns} probes={field.Probes.Count(x => x.Valid)} meshes={meshes.Count} hiddenReferences={sources.Count(s => s.ReadOnlySource)} candidates={meshes.Sum(m => m.Candidates.Count(x => x))}; shared body/cloth material field");
+        if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[UpperFold] prepared sectors={field.ValidColumns}/{UpperFoldSupport.Columns} probes={field.Probes.Count(x => x.Valid)} meshes={meshes.Count} hiddenReferences={sources.Count(s => s.ReadOnlySource)} candidates={meshes.Sum(m => m.Candidates.Count(x => x))}; shared body/cloth material field");
     }
 
     private static void UpdateUpperFold(VirtualRig rig, NMatrix pelvis)

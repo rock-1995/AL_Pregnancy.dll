@@ -9,7 +9,7 @@ using UnityEngine;
 namespace ALPregnancy;
 
 // Preserve the legacy ID so existing configuration and plugin references remain valid.
-[BepInPlugin("local.al.pregnancy.preview", "AL Pregnancy", "0.3.7")]
+[BepInPlugin("local.al.pregnancy.preview", "AL Pregnancy", "0.3.15")]
 [BepInDependency(PatchCompatibility.UncensorGuid, BepInDependency.DependencyFlags.SoftDependency)]
 [BepInProcess("AmanatsuLocation.exe")]
 public sealed class PregnancyPlugin : BasePlugin
@@ -30,7 +30,7 @@ public sealed class PregnancyPlugin : BasePlugin
         {
             Enabled = Config.Bind("General", "Enabled", true, "Enable pregnancy simulation and visuals. Disabling restores meshes and pauses progression; saved state is retained.");
             ToggleKey = Config.Bind("General", "Panel key", KeyCode.F8, "Open or close character pregnancy debug and manual shape preview. Global gameplay settings remain in F1.");
-            ConfigLog = Config.Bind("Diagnostics", "Detailed logging", true, "Log mesh and bone compatibility information.");
+            ConfigLog = Config.Bind("Diagnostics", "Detailed logging", false, "Write pregnancy, mesh, bone and performance diagnostics. Disabled by default; warnings and errors remain visible.");
             PregnancyConfig.Bind(Config);
             _startupConfig.CompleteBinding();
         }
@@ -60,7 +60,7 @@ public sealed class PregnancyPlugin : BasePlugin
         BodyChangeAnimation.Install(_harmony);
         MorphReadiness.Install(_harmony);
         BellyVertexMorph.InstallCollisionSync(_harmony);
-        Log.LogInfo("AL Pregnancy 0.3.7 loaded. Skirt palettes follow completed native cloth physics; managed morph math and maker appearance save v4 retained.");
+        if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo("AL Pregnancy 0.3.15 loaded. Detailed diagnostics follow the Diagnostics setting.");
     }
 
     internal static void TickStartupConfig() => _startupConfig?.Tick(Time.unscaledTime);

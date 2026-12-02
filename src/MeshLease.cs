@@ -57,17 +57,12 @@ internal sealed class MeshLease : IDisposable
     public int ReadableCount => _entries.Count;
     public int UnreadableCount { get; private set; }
 
-    private static readonly string[] Excluded = { "face", "head", "eye", "hitomi", "namida", "canine", "hair", "tongue", "tooth", "teeth", "mayu", "o_acs_", "n_tang", "o_tang" };
     internal readonly record struct Observation(SkinnedMeshRenderer Renderer, Mesh Mesh, int RendererId, int MeshId, bool Active);
     internal readonly record struct Changes(bool Mesh, bool Visibility);
     internal static bool Relevant(SkinnedMeshRenderer renderer)
         => renderer != null && Relevant(renderer, renderer.sharedMesh);
     internal static bool Relevant(SkinnedMeshRenderer renderer, Mesh mesh)
-    {
-        if (renderer == null) return false;
-        string name = (renderer.name + " " + mesh?.name).ToLowerInvariant();
-        return !Excluded.Any(name.Contains);
-    }
+        => renderer != null;
 
     // Reuse the completed native boundary's observations. A single pass checks
     // topology and consumes visibility; no hierarchy/name/property rescan.
@@ -118,7 +113,7 @@ internal sealed class MeshLease : IDisposable
         Acquire(human, additions);
         UnreadableCount = _observed.Count - _entries.Count;
         _refresh.Clear();
-        PregnancyPlugin.Logger.LogInfo($"[Clothing meshes] preserved={preserved}, added={_entries.Count - before}, retired={removed}");
+        if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"[Clothing meshes] preserved={preserved}, added={_entries.Count - before}, retired={removed}");
     }
 
     public void Acquire(Human human, IReadOnlyList<Observation> observations = null)

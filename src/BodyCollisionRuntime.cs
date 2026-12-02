@@ -279,7 +279,7 @@ internal static partial class BellyVertexMorph
         foreach (var b in rig.Bindings) UpdateCollisionInputs(b);
         foreach (var b in rig.Bindings) { CollisionBindings[b.HelperId] = b; b.Helper._nodeWeights = b.Cache; }
         rig.Ready = true;
-        Log.LogInfo($"[Body collision] direct low-poly deformation: {bindings.Sum(b => b.Mapped)} affected vertices on {bindings.Count} helpers; no high-poly displacement sampling; one native commit at completed Human update.");
+        if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[Body collision] direct low-poly deformation: {bindings.Sum(b => b.Mapped)} affected vertices on {bindings.Count} helpers; no high-poly displacement sampling; one native commit at completed Human update.");
     }
 
     private static void UpdateCollisionInputs(CollisionBinding b)

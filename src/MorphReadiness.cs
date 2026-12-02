@@ -70,7 +70,7 @@ internal static class MorphReadiness
             harmony.Patch(AccessTools.Method(typeof(HumanBody), nameof(HumanBody.Load), new[] { typeof(Transform), typeof(string) }),
                 postfix: new HarmonyMethod(typeof(MorphReadiness), nameof(AfterBodyLoad)));
             _installed = true;
-            PregnancyPlugin.Logger.LogInfo($"[Morph readiness] {hooks} character entry hooks; apply at native Human.LateUpdate completion, no time/frame settling or roster barrier.");
+            if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"[Morph readiness] {hooks} character entry hooks; apply at native Human.LateUpdate completion, no time/frame settling or roster barrier.");
         }
         catch (Exception ex)
         {
@@ -164,7 +164,7 @@ internal static class MorphReadiness
             return false;
         }
         if (Rejections.Remove(human.Pointer))
-            PregnancyPlugin.Logger.LogInfo($"[Morph readiness] actor={human.GameObject.GetInstanceID()}: body/skin/bones now ready at native completion.");
+            { if (PregnancyPlugin.ConfigLog?.Value == true) PregnancyPlugin.Logger.LogInfo($"[Morph readiness] actor={human.GameObject.GetInstanceID()}: body/skin/bones now ready at native completion."); }
         if (Characters.TryGetValue(human.Pointer, out ulong previous) && previous != signature)
             InvalidateHuman(human, "Native update committed a changed mesh/skeleton");
         Characters[human.Pointer] = signature;

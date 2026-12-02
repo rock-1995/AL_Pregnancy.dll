@@ -7,7 +7,7 @@ namespace ALPregnancy;
 internal static partial class BellyVertexMorph
 {
     // The caller registers the current actor before classifying a whole scan.
-    // Unknown/overlay meshes remain on the conservative body invalidation path.
+    // Body pieces and their existing overlays retain the body invalidation path.
     internal static bool IsClothingRenderer(SkinnedMeshRenderer renderer)
         => IsBodyMorphClothSMR(renderer, null, requireReadable: false);
 
@@ -57,7 +57,7 @@ internal static partial class BellyVertexMorph
     {
         if (state.RebuildStarted == 0) return;
         double ms = (Stopwatch.GetTimestamp() - state.RebuildStarted) * 1000d / Stopwatch.Frequency;
-        Log.LogInfo($"[Morph rebuild] actor={state.CharaId} mode={state.RebuildMode} geometry+bindingMs={ms:F2} bodySurface={state.RebuiltBodySurface} clothesComputed={state.RecomputedClothes} clothesReused={state.ReusedClothes}");
+        if (PregnancyPlugin.ConfigLog?.Value == true) Log.LogInfo($"[Morph rebuild] actor={state.CharaId} mode={state.RebuildMode} geometry+bindingMs={ms:F2} bodySurface={state.RebuiltBodySurface} clothesComputed={state.RecomputedClothes} clothesReused={state.ReusedClothes}");
         state.RebuildStarted = 0;
     }
 
