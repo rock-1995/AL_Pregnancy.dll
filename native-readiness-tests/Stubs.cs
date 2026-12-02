@@ -86,7 +86,10 @@ namespace Manager
 }
 namespace ALPregnancy
 {
-    public static class PregnancyPlugin { public static LogSink Logger=new(); }
+    public static class PregnancyPlugin {
+        public sealed class LogSetting { public bool Value; }
+        public static readonly LogSetting ConfigLog = new();
+ public static LogSink Logger=new(); }
     public sealed class LogSink { public void LogInfo(string message) {} public void LogWarning(string message) {} public void LogError(string message)=>throw new Exception(message); }
     public static class BodyChangeRuntime { public static void Release(Character.Human human) {} }
     public static class PregnancyRuntime { public static int Releases; public static void ReleaseMeshes(Character.Human human)=>Releases++; }
