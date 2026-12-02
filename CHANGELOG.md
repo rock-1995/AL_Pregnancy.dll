@@ -1,9 +1,23 @@
 # Changelog
 
+## 0.3.15
+
+- Preserve residual on conception and allow qualifying events to add residual during pregnancy in every conception mode. The cap drops linearly from 1 at conception to 0.5 at full term.
+- Add the F1 setting **Residual added per event**, with a default of 0.3.
+
 ## 0.3.7
 
-- Update the skirt's virtual bones after MagicaCloth finishes its current-frame physics work. The skirt hem follows cloth motion while the pregnancy shape is active.
-- Includes the 0.3.6 skirt support changes. The isolated Unity test checked 120 frames against the current-frame native pose.
+- Update existing virtual skirt palettes after Magica `ClothUpdate` completes its jobs. Previously, `Human.LateUpdate` sampled the restored animation pose before cloth simulation, hiding the simulated skirt motion.
+- Keep the existing skirt shape, weights, support/release equations and native physics settings. Stable frames evaluate each skirt palette once; rebuilds still initialize immediately at native character completion.
+- Verified with the production plugin in an isolated Unity 6000.0.65f1 player using real Magica BoneCloth and `BakeMesh`: the 0.3.6 regression reproduces in 120/120 measured frames; 0.3.7 follows the physical hem in 120/120 frames. The existing 17 regression projects also pass.
+- Fixture palette time, including native calls: 0.054 ms/frame before and 0.075 ms/frame after. This is a small procedural fixture, not a full-scene FPS or loading-time benchmark. No new per-vertex loading work was added.
+
+## 0.3.6
+
+- Run vertex-loop vector/scalar arithmetic directly in managed code instead of invoking the generated IL2CPP math wrappers for each operation. Preserve interpolation, normalization and deformation formulas.
+- Index body rest points for exact nearest-anchor queries, retaining the previous local hashed-bucket preference, equal-distance ordering, affected-vertex selection and full-search fallback.
+- Retain the existing virtual/skirt skinning, collision, native refresh scheduling, slider behavior and save format. No configuration migration is required.
+- Offline regression and old/new geometry replays pass. Scene load time and slider responsiveness still require in-game confirmation.
 
 ## 0.3.5
 
@@ -109,7 +123,7 @@
 
 - Rename the plugin assembly and installation directory to `AL_Pregnancy`.
 - Rename the panel controller to `PregnancyController` and update the window title and diagnostic path.
-- Update the F1 setting descriptions and usage documentation.
+- Translate F1 descriptions and repository documentation into English.
 - Preserve the legacy plugin ID and all configuration keys for compatibility.
 - No changes to gameplay, physics, geometry, defaults, or save formats.
 

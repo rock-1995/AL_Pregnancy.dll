@@ -1,7 +1,6 @@
 # AL Pregnancy
 
-**Version 0.3.7** — a pregnancy plugin for **AmanatsuLocation**. Requires BepInEx
-6 IL2CPP. Configuration Manager and AL Uncensor are optional.
+**Version 0.3.15** — a BepInEx IL2CPP pregnancy plugin for **AmanatsuLocation**.
 
 Pregnancy progresses with game days and drives a growing belly, clothing deformation, pose response, and optional body changes based on childbirth history. Use **F1** for global settings through a compatible configuration manager and **F8** for character state and manual shape preview.
 
@@ -29,6 +28,7 @@ Conception requires a supported normal-game encounter with a live female NPC, th
 | --- | --- | --- |
 | Plugin / pregnancy gameplay | Enabled | Disabling gameplay pauses pregnancy progression. |
 | Conception mode | SimpleCycle | SimpleCycle, ComplexCycle, or FixedChance. |
+| Residual added per event | 0.3 | Amount added per qualifying event in ComplexCycle or while pregnant in any mode. |
 | Gestation | 280 days | Changes preserve normalized pregnancy progress. |
 | Daily variation | 0% | Independent per character and game day. |
 | Recovery | 180 days | Post-birth cooldown; 0 disables it. |
@@ -38,8 +38,9 @@ Conception requires a supported normal-game encounter with a live female NPC, th
 
 **FixedChance:** a fixed probability per qualifying event, 30% by default.
 
-**ComplexCycle:** qualifying events introduce residual semen; conception is checked during daily cycle processing. Defaults: 30% base chance, 75% residual retention per day, ovulation on day 14. Egg viability is 1 on ovulation day, 0.5 the next day, and 0 otherwise. Residual amounts below 0.1 are cleared. Chance depends on base probability, residual amount, and egg viability.
+**ComplexCycle:** qualifying events add residual and conception is checked during daily cycle processing. The default base chance is 30%. Egg viability is 1 on ovulation day (day 14 by default), 0.5 the next day, and 0 otherwise. Conception chance multiplies the base chance, residual amount, and egg viability.
 
+Conception preserves existing residual. The cap starts at 1 and drops linearly to 0.5 over pregnancy. Each game day retains 75% by default and clears any amount below 0.1 after decay. Delivery clears residual.
 Daily gestation advance is `(1 / gestationDays) × (1 + random[-1, 1] × variationFraction)`. Birth completion updates birth count and starts recovery. Setting full term in the debug panel is processed by the next game-day advance.
 
 ## F8: character state and manual shape

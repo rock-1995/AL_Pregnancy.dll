@@ -1,35 +1,3 @@
-AL Pregnancy 0.3.7
-The tested skirt update follows the current frame's native cloth pose. The isolated
-Unity 6000.0.65f1 test passed in all 120 measured frames. The previous 0.3.6
-build reproduced the timing issue in all 120 frames.
+AL Pregnancy 0.3.15
 
-AL Pregnancy 0.3.5 - release verification, 2026-11-22
-
-The production source builds against AmanatsuLocation's current BepInEx/IL2CPP interop assemblies in Release net6.0 with 0 warnings and 0 errors. The release DLL identity is listed in SHA256SUMS.txt; game/framework dependency binaries are not distributed.
-
-The 0.3.5 character-editor layout uses the game's sliced background and standard two-line slider template, with fixed row height and spacing. Native input/reset/Undo callbacks are retained. The revised layout has not yet been rechecked in a live game screenshot; successful compilation is not a visual-layout validation.
-
-Test.ps1 completed successfully with all sixteen offline suites:
-- Breast physics ownership and axis driver: 69 checks.
-- Unrestricted input/kernel behavior: 107 checks.
-- Main shape, gameplay, defaults, migration and persistence: 587 checks.
-- Native collision cache/direct geometry model: 46 checks.
-- Native completion/readiness adapter: 67 checks.
-- Mesh lifetime: 28 checks; shared-source lifetime: 25 checks.
-- Clothing buffer/readback API model: 30 checks.
-- Skirt production kernels and virtual runtime: 11,224 assertions.
-- Body changes, animation contacts and clothing corrections: 944 checks.
-- Appearance values, v1-v4 migration and persistence: 9 scenarios.
-- Garment correspondence cache: 12 scenario groups, including identity/matrix invalidation and no repeated search on unchanged inputs.
-- Native readiness and direct mesh replacement: 20 checks.
-- Native clothing notifications: 8 checks.
-- Mesh lease routing/reuse: 13 checks.
-- Current production garment classification: 23 checks, including 20 built-in pantyhose renderer paths.
-
-The cache and classification suites extract the relevant methods from the current production source at build time. Their generated source is not committed. Classification fixtures contain names/paths only, not game geometry. Legacy suites were adapted to the current appearance API and event-driven lifecycle without changing production code or dropping coverage.
-
-These are managed tests and modeled Unity/IL2CPP/Obi boundaries. They do not measure native GPU readback, the actual physics solver, full scene behavior, every pose/outfit, or game FPS. Collision Plus's sphere/capsule contact envelope differs from the previous triangle-based solver. No numerical frame-rate improvement is claimed.
-
-The native collision bridge refreshes only existing belly input data. The production fluid mesh submission and Obi refresh paths remain intact. Character appearance persists in companion-save format v4; version 0.2.44 cannot read a v4 companion, so downgrading requires a compatible native-save/sidecar backup pair.
-
-Use the BepInEx plugin version and DLL hash to identify the installed release. The legacy mesh-diagnostic version field is not the authoritative plugin version.
+The Release build completed with zero warnings and zero errors. The rebuilt plugin and the installed DLL contain the same compiled strings. The installed DLL and AL Collision Plus 0.3.10 loaded together in an isolated game copy.
