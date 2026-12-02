@@ -20,7 +20,7 @@ def method(text, signature):
     raise ValueError('Unclosed method: ' + signature)
 
 members = [re.search(r'private static readonly string\[\] FaceKeywords\s*=.*?;', belly, re.S).group()]
-for signature in ['private static bool IsBodyMorphClothSMR(', 'private static bool IsFaceMesh(', 'private static bool IsAccessoryAnchorPath(', 'private static string PathOf(']:
+for signature in ['private static bool IsBodyMorphClothSMR(', 'private static bool IsNamedClothSMR(', 'private static bool IsBodyLayerSMR(', 'private static bool IsFaceMesh(', 'private static bool IsAccessoryAnchorPath(', 'private static string PathOf(']:
     members.append(method(belly, signature))
 members.append(re.search(r'internal static bool IsClothingRenderer\(.*?;', visibility, re.S).group())
 body_members = [re.search(r'private static readonly HashSet<int> RegisteredBodyPieces\s*=.*?;', body).group()]

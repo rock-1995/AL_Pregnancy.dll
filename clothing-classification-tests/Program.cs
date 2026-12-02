@@ -59,9 +59,10 @@ namespace ALPregnancy
             foreach(string slot in new[]{"add_etc","add_arm","add_leg"})
                 Check(IsClothingRenderer(Renderer("root/"+slot+"/generic","generic")),"Existing supplemental slot lost eligibility: "+slot);
             passed++;Console.WriteLine("PASS existing supplemental slots remain eligible through their paths");
-            Check(!IsClothingRenderer(Renderer("root/a_n_waist/panst_accessory","panst_accessory")),"Freely placed waist accessory entered clothing path.");
-            Check(!IsClothingRenderer(Renderer("root/hair/panst_hair","panst_hair")),"Hair entered clothing path.");
-            passed++;Console.WriteLine("PASS existing accessory and face/hair exclusions remain intact");
+            Check(IsClothingRenderer(Renderer("root/a_n_waist/panst_accessory","panst_accessory")),"Waist accessory is still blocked by its path.");
+            Check(IsClothingRenderer(Renderer("root/hair/panst_hair","panst_hair")),"Hair is still blocked by its name.");
+            passed++;Console.WriteLine("PASS accessory and face/hair names no longer block admission");
+            RunAdmissionRegression();
             Console.WriteLine($"{passed} production clothing classification checks passed; methods regenerated from current source.");
             Console.WriteLine("Fixtures retain inspected bundle names/paths; this tests routing and body registration, not native GPU readback.");
         }
