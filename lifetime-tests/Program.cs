@@ -165,6 +165,9 @@ namespace ALPregnancy
         internal static readonly HashSet<int> Owned = new();
         internal static void ForgetOwnership(int id) => Owned.Remove(id);
     }
-    internal static class PregnancyPlugin { internal static readonly Log Logger = new(); }
+    internal static class PregnancyPlugin {
+        public sealed class LogSetting { public bool Value; }
+        public static readonly LogSetting ConfigLog = new();
+ internal static readonly Log Logger = new(); }
     internal class Log { internal int Warnings; internal void LogInfo(string value) { } internal void LogWarning(string value) => Warnings++; }
 }
