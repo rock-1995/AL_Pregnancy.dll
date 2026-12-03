@@ -6,6 +6,11 @@ Pregnancy progresses with game days and drives a growing belly, clothing deforma
 
 [Downloads](https://github.com/rock-1995/AL_Pregnancy.dll/releases) · [Changelog](CHANGELOG.md) · [Validation](VERIFICATION.txt)
 
+## UI prerequisites
+
+- **F8 panel:** install the AL IMGUI patcher from [AL BepisPlugins r21.1.4.1](https://github.com/IllusionMods/BepisPlugins/releases/tag/r21.1.4.1). Place `AL_IMGUIModule.Il2Cpp.CoreCLR.Patcher.dll` in `BepInEx/patchers/` for the panel's text fields and scroll views.
+- **F1 settings (optional):** install the **IL2CPP build** of [BepInEx Configuration Manager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases), using the same AL IMGUI patcher.
+
 ## Features
 
 - Three conception modes, per-character cycles, gestation, recovery, father tracking, and persistent birth counts.
